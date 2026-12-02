@@ -145,6 +145,8 @@ class Source:
 * Each flaw's rating is compared to the strictness setting. A flaw with no rating is a warning, not a block.
 * The rating comes from `database_specific.severity` (GitHub advisories) first. If that is missing, it is worked out from the CVSS vector with the `cvss` library. If neither exists, the flaw has no rating.
 * An update that cannot be checked (OSV down, no source repo) is installed & warned about, the same as a flaw with no rating.
+* Only Homebrew tools whose source is on GitHub have a repo & tag to look up. Others, such as curl & node, are unchecked.
+* An update fixes a flaw when a flaw in the installed version is gone from the new one.
 * Overrides are applied last. An override never applies to a harmful package.
 
 ## Menu
@@ -225,12 +227,13 @@ bastion/
 │   ├── lock.py             the lock file
 │   ├── protect.py          time limits, open app check, password answer
 │   ├── notify.py           Mac notifications
+│   ├── web.py              JSON requests to OSV & PyPI, & the internet check
 │   ├── models.py           shared: Package, Update, Result
-│   ├── sources/            one file per source: brew, cask, mas, npm, pipx, macos
-│   ├── security/           brew vulns, OSV, ratings & overrides
+│   ├── sources/            base.py, then one file per source: brew, cask, mas, npm, pipx, macos
+│   ├── security/           check.py (verdicts & overrides), osv.py, brew.py, ratings.py
 │   ├── store/              config.toml, state.json, packages.json
 │   ├── menu/               one file per screen
-│   └── launchd/            saves & removes the launchd file
+│   └── launchd/            agent.py saves & removes the launchd file
 └── tests/                  saved tool output, saved OSV answers & full run tests
 ```
 
