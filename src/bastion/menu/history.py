@@ -9,6 +9,7 @@ from textual.widgets import DataTable, Static
 
 from bastion.menu.home import format_time
 from bastion.menu.theme import OUTCOME_COLORS, count_text, muted
+from bastion.menu.widgets import RowTable
 from bastion.store.state import RunRecord, load_state
 
 
@@ -44,7 +45,7 @@ class HistoryPane(Vertical):
     def compose(self) -> ComposeResult:
         with Vertical(id="history-runs", classes="section") as runs_box:
             runs_box.border_title = "Past runs"
-            table = DataTable(cursor_type="row", zebra_stripes=True, id="history-table")
+            table = RowTable(zebra_stripes=True, id="history-table")
             table.add_columns("Finished", "Took", "Updated", "Held back", "Skipped", "Failed")
             yield table
         with VerticalScroll(id="history-details", classes="section") as details_box:

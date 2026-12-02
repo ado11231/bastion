@@ -397,3 +397,41 @@ def test_arrow_keys_move_through_the_package_popup(paths):
         assert app.focused.id == "checked"
 
     run_app(paths, test)
+
+
+def test_left_and_right_switch_tabs_from_anywhere_that_does_not_use_them(paths):
+    save_rows(paths)
+
+    async def test(app, pilot):
+        tabs = app.query_one(TabbedContent)
+        await pilot.press("right")
+        await pilot.pause()
+        assert tabs.active == "packages"
+        assert app.focused is app.query_one("#package-table", DataTable)
+
+        # From inside the package list, the side arrows still switch tabs.
+        await pilot.press("right")
+        await pilot.pause()
+        assert tabs.active == "schedule"
+        await pilot.press("left", "left", "left")
+        await pilot.pause()
+        assert tabs.active == "history"  # wraps around from Home
+
+        # In the search box they move the text cursor instead.
+        await pilot.press("left", "left", "left", "left")
+        await pilot.pause()
+        assert tabs.active == "packages"
+        app.query_one("#search", Input).focus()
+        await pilot.press("b", "left")
+        assert tabs.active == "packages"
+
+        # With a popup open, the tabs behind it stay put.
+        await pilot.press("down", "enter")
+        await pilot.pause()
+        assert isinstance(app.screen, PackageScreen)
+        await pilot.press("right")
+        await pilot.press("escape")
+        await pilot.pause()
+        assert tabs.active == "packages"
+
+    run_app(paths, test)

@@ -8,6 +8,7 @@ from textual.widgets import DataTable, RadioButton, RadioSet, Static
 
 from bastion.menu.package import PackageScreen
 from bastion.menu.theme import YELLOW, colored, reason_text
+from bastion.menu.widgets import RowTable
 from bastion.store.config import Strictness
 from bastion.store.packages import PackageRow, load_packages
 from bastion.store.state import load_state
@@ -32,7 +33,7 @@ class SecurityPane(Vertical):
         with Vertical(classes="section") as held_box:
             held_box.border_title = "Held back updates"
             held_box.border_subtitle = "enter: install anyway"
-            held = DataTable(cursor_type="row", id="held-back-table")
+            held = RowTable(id="held-back-table")
             held.add_columns("Package", "Version", "Why")
             yield held
             yield Static("Nothing is held back.", id="held-back-empty", classes="hint")
@@ -40,7 +41,7 @@ class SecurityPane(Vertical):
         with Vertical(classes="section") as overrides_box:
             overrides_box.border_title = "Overrides"
             overrides_box.border_subtitle = "d: remove"
-            overrides = DataTable(cursor_type="row", id="overrides-table")
+            overrides = RowTable(id="overrides-table")
             overrides.add_columns("Package", "Installs", "Until")
             yield overrides
             yield Static("No overrides.", id="overrides-empty", classes="hint")

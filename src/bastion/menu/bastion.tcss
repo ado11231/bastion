@@ -41,50 +41,48 @@ DataTable {
     background: $surface;
 }
 
-/* Buttons: a rounded outline in the button's color, filled softly on hover and focus. */
+/* Buttons: one flat line, softly tinted in the button's color, filled on hover and focus. */
 Button {
-    height: 3;
-    min-width: 14;
-    padding: 0 2;
-    background: transparent;
-    border: round $panel-lighten-3;
+    height: 1;
+    min-width: 0;
+    border: none;
+    padding: 0 3;
+    background: $panel;
     color: $foreground;
     text-style: bold;
 }
 
 Button:hover, Button:focus {
-    background: $panel;
+    background: $panel-lighten-2;
     text-style: bold;
 }
 
 Button.-active {
-    background: $panel-lighten-1;
     tint: transparent;
 }
 
 Button.-primary {
-    background: transparent;
-    border: round $primary;
+    background: $primary 20%;
     color: $primary;
 }
 
 Button.-primary:hover, Button.-primary:focus {
-    background: $primary 20%;
+    background: $primary;
+    color: $background;
 }
 
 Button.-warning {
-    background: transparent;
-    border: round $warning;
+    background: $warning 20%;
     color: $warning;
 }
 
 Button.-warning:hover, Button.-warning:focus {
-    background: $warning 20%;
+    background: $warning;
+    color: $background;
 }
 
 Button:disabled {
-    background: transparent;
-    border: round $panel-lighten-2;
+    background: $panel;
     color: $text-disabled;
 }
 
@@ -174,7 +172,12 @@ PackageScreen {
 }
 
 #package-box Button {
-    margin-right: 1;
+    margin: 0 1 0 0;
+}
+
+/* These sit beside the three line date box, so they drop to its middle line. */
+#package-box #override, #package-box #remove-override {
+    margin: 1 1 0 0;
 }
 
 #versions {

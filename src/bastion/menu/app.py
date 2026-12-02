@@ -8,6 +8,8 @@ from __future__ import annotations
 import sys
 
 from textual.app import App, ComposeResult
+from textual.binding import Binding
+from textual.screen import ModalScreen
 from textual.widgets import Footer, TabbedContent, TabPane
 
 from bastion.menu.history import HistoryPane
@@ -31,7 +33,13 @@ RESET_TERMINAL_BACKGROUND = "\033]111\007"
 class BastionApp(App):
     TITLE = "Bastion"
     CSS_PATH = "bastion.tcss"
-    BINDINGS = [("q", "quit", "Quit")]
+    BINDINGS = [
+        ("q", "quit", "Quit"),
+        # Left and right switch tabs from anywhere that does not use them itself,
+        # such as a text box or a set of radio choices.
+        Binding("left", "switch_tab(-1)", "Previous tab", show=False),
+        Binding("right", "switch_tab(1)", "Next tab", show=False),
+    ]
 
     def __init__(self, paths: Paths) -> None:
         super().__init__()
@@ -55,6 +63,15 @@ class BastionApp(App):
             with TabPane("History", id="history"):
                 yield HistoryPane()
         yield Footer()
+
+    def action_switch_tab(self, step: int) -> None:
+        """Move to the next or previous tab, wrapping around at the ends."""
+        if isinstance(self.screen, ModalScreen):
+            return  # a popup is open, so the tabs behind it stay put
+        tabs = self.query_one(TabbedContent)
+        pane_ids = [pane.id for pane in tabs.query(TabPane)]
+        index = pane_ids.index(tabs.active)
+        tabs.active = pane_ids[(index + step) % len(pane_ids)]
 
     def save_config(self) -> None:
         """Save the settings after any change, so the next run uses them."""

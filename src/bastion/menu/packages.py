@@ -18,6 +18,7 @@ from textual.widgets import DataTable, Input, Select
 
 from bastion.menu.package import PackageScreen
 from bastion.menu.theme import GREEN, STATUS_COLORS, colored, muted
+from bastion.menu.widgets import RowTable
 from bastion.store.config import NewPackages, PackageSettings
 from bastion.store.packages import PackageRow, load_packages
 from bastion.store.state import load_state
@@ -57,7 +58,7 @@ class PackagesPane(Vertical):
             yield Select(FILTERS, value="all", allow_blank=False, id="filter")
         with Vertical(id="package-list", classes="section") as package_list:
             package_list.border_title = "Packages"
-            table = DataTable(cursor_type="row", zebra_stripes=True, id="package-table")
+            table = RowTable(zebra_stripes=True, id="package-table")
             table.add_columns("", "Source", "Name", "Current", "Latest", "Status")
             yield table
 
