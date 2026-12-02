@@ -152,17 +152,27 @@ class Source:
 ## Menu
 
 * Lives in `menu/`. Built with Textual.
-* One file per screen. Each screen reads & writes `config.toml`.
+* One file per screen, shown as tabs by `app.py`. Each screen reads & writes `config.toml`.
+* A tab reads the saved files again each time it is shown, so a change on one tab shows on the others.
 
 | File | Screen |
 | --- | --- |
 | `home.py` | On or off, last run, next run, Update now. |
 | `packages.py` | The package list, search, filters & select all. |
-| `package.py` | Settings for one package. |
+| `package.py` | Settings for one package. A popup opened from Packages or Security. |
 | `schedule.py` | How often & what time. |
 | `security.py` | Strictness, held back updates & overrides. |
 | `settings.py` | New package handling & cleanup. |
 | `history.py` | Past runs. |
+
+| Key | Does |
+| --- | --- |
+| `space` | Packages: check or uncheck a package. |
+| `a` | Packages: check or uncheck every package in that source. |
+| `r` | Packages: build the list again. |
+| `enter` | Packages & Security: open a package's settings. |
+| `d` | Security: remove an override. |
+| `q` | Quit. |
 
 * Update now starts the runner on its own, so the menu still works while it updates.
 * The Packages screen shows the saved list right away, then starts `bastion run --list-only` in the background. That writes a fresh `packages.json` & the screen reloads it when it is done.

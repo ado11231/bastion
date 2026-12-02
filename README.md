@@ -6,7 +6,7 @@ Keeps the software on your Mac up to date on a schedule you choose.
 * Checks developer tools for known security flaws first & holds back any update whose new version has one.
 * Never closes your apps, never asks for a password, never restarts your Mac.
 
-> **Status:** early work. Updating, the security check, notifications & `bastion install` work. The menu is not built yet.
+> **Status:** early work. Updating, the security check, notifications, `bastion install` & the menu all work.
 
 ## Use
 
