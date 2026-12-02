@@ -361,3 +361,39 @@ def test_reasons_are_colored_by_rating():
 def test_menu_sets_the_whole_terminal_background():
     # The escape code must carry the same gray the menu draws with.
     assert BACKGROUND in SET_TERMINAL_BACKGROUND
+
+
+# arrow keys
+
+
+def test_arrow_keys_move_through_the_list_and_from_search_into_it(paths):
+    save_rows(paths)
+
+    async def test(app, pilot):
+        await pilot.click("#--content-tab-packages")
+        await pilot.pause()
+        table = app.query_one("#package-table", DataTable)
+        await pilot.press("down", "down")
+        assert table.cursor_row == 2
+
+        app.query_one("#search", Input).focus()
+        await pilot.press("b", "down")
+        assert app.focused is table
+
+    run_app(paths, test)
+
+
+def test_arrow_keys_move_through_the_package_popup(paths):
+    save_rows(paths)
+
+    async def test(app, pilot):
+        await open_packages(app, pilot)
+        await pilot.press("enter")
+        await pilot.pause()
+        assert app.focused.id == "checked"
+        await pilot.press("down")
+        assert app.focused.id == "lock"
+        await pilot.press("up")
+        assert app.focused.id == "checked"
+
+    run_app(paths, test)

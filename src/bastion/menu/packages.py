@@ -12,6 +12,7 @@ import sys
 from rich.text import Text
 from textual import work
 from textual.app import ComposeResult
+from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Input, Select
 
@@ -39,6 +40,9 @@ class PackagesPane(Vertical):
         ("space", "toggle", "Check or uncheck"),
         ("a", "toggle_source", "Check all in source"),
         ("r", "refresh_list", "Refresh"),
+        # The list handles its own arrow keys. From the search box or filter, down
+        # moves into the list.
+        Binding("down", "focus_list", "Go to list", show=False),
     ]
 
     def __init__(self) -> None:
@@ -65,7 +69,7 @@ class PackagesPane(Vertical):
         # Settings and Security can change what is new or held back, so show it again.
         self.fill_table()
         # Focus the list, so the arrow keys work and its keys show in the footer.
-        self.query_one("#package-table", DataTable).focus()
+        self.action_focus_list()
 
     # Reading and showing the list
 
@@ -147,6 +151,12 @@ class PackagesPane(Vertical):
 
     def on_input_changed(self, event: Input.Changed) -> None:
         self.fill_table()
+
+    def on_input_submitted(self, event: Input.Submitted) -> None:
+        self.action_focus_list()
+
+    def action_focus_list(self) -> None:
+        self.query_one("#package-table", DataTable).focus()
 
     def on_select_changed(self, event: Select.Changed) -> None:
         self.fill_table()

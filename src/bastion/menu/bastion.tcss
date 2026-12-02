@@ -41,6 +41,53 @@ DataTable {
     background: $surface;
 }
 
+/* Buttons: a rounded outline in the button's color, filled softly on hover and focus. */
+Button {
+    height: 3;
+    min-width: 14;
+    padding: 0 2;
+    background: transparent;
+    border: round $panel-lighten-3;
+    color: $foreground;
+    text-style: bold;
+}
+
+Button:hover, Button:focus {
+    background: $panel;
+    text-style: bold;
+}
+
+Button.-active {
+    background: $panel-lighten-1;
+    tint: transparent;
+}
+
+Button.-primary {
+    background: transparent;
+    border: round $primary;
+    color: $primary;
+}
+
+Button.-primary:hover, Button.-primary:focus {
+    background: $primary 20%;
+}
+
+Button.-warning {
+    background: transparent;
+    border: round $warning;
+    color: $warning;
+}
+
+Button.-warning:hover, Button.-warning:focus {
+    background: $warning 20%;
+}
+
+Button:disabled {
+    background: transparent;
+    border: round $panel-lighten-2;
+    color: $text-disabled;
+}
+
 /* Radio choices sit inside a titled section, so they need no box of their own. */
 .section RadioSet {
     width: auto;

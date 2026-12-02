@@ -6,6 +6,7 @@ from datetime import date
 
 from rich.text import Text
 from textual.app import ComposeResult
+from textual.binding import Binding
 from textual.containers import Horizontal, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Button, Checkbox, Input, Static
@@ -27,7 +28,14 @@ def parse_until(text: str) -> date | None:
 class PackageScreen(ModalScreen[bool]):
     """Changes `settings` in place. Closes with True if anything changed."""
 
-    BINDINGS = [("escape", "close", "Close")]
+    AUTO_FOCUS = "#checked"
+
+    BINDINGS = [
+        ("escape", "close", "Close"),
+        # Arrow keys move between the checkboxes, the date box and the buttons.
+        Binding("down", "app.focus_next", "Next", show=False),
+        Binding("up", "app.focus_previous", "Previous", show=False),
+    ]
 
     def __init__(
         self, row: PackageRow, settings: PackageSettings, held_back: dict[str, str] | None
@@ -40,7 +48,9 @@ class PackageScreen(ModalScreen[bool]):
 
     def compose(self) -> ComposeResult:
         row, settings = self.row, self.settings
-        with VerticalScroll(id="package-box") as box:
+        # The box only scrolls when the screen is short. It never takes focus itself,
+        # so the arrow keys move between the controls inside it.
+        with VerticalScroll(id="package-box", can_focus=False) as box:
             box.border_title = f"{row.name} ({row.source})"
             versions = Text.assemble("You have ", row.current or "an unknown version")
             if row.latest:
