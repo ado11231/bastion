@@ -300,3 +300,36 @@ def test_security_lists_held_back_and_removes_overrides(paths):
         assert app.query_one("#overrides-table", DataTable).row_count == 0
 
     run_app(paths, test)
+
+
+# history
+
+
+def test_history_lists_runs_and_shows_details(paths):
+    state = State()
+    first = at_time(1)
+    state.record(RunRecord(first, first + timedelta(minutes=4), updated=["brew:bat"]))
+    second = at_time(2)
+    state.record(
+        RunRecord(second, second + timedelta(seconds=20), held_back=["npm:x"], failed=["brew:y"])
+    )
+    save_state(paths.state, state)
+
+    async def test(app, pilot):
+        await open_tab(app, pilot, "history")
+        table = app.query_one("#history-table", DataTable)
+        assert table.row_count == 2
+        # Newest first.
+        assert table.get_row_at(0)[1:] == ["under 1 min", "0", "1", "0", "1"]
+        assert "Held back: npm:x" in text_of(app, "#run-details")
+
+        table.focus()
+        await pilot.press("down")
+        await pilot.pause()
+        assert text_of(app, "#run-details") == "Updated: brew:bat"
+
+    run_app(paths, test)
+
+
+def at_time(day: int) -> datetime:
+    return datetime(2026, 11, day, 9, 0).astimezone()

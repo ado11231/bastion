@@ -8,6 +8,7 @@ from __future__ import annotations
 from textual.app import App, ComposeResult
 from textual.widgets import Footer, Header, TabbedContent, TabPane
 
+from bastion.menu.history import HistoryPane
 from bastion.menu.home import HomePane
 from bastion.menu.packages import PackagesPane
 from bastion.menu.schedule import SchedulePane
@@ -45,6 +46,8 @@ class BastionApp(App):
                 yield SecurityPane()
             with TabPane("Settings", id="settings"):
                 yield SettingsPane()
+            with TabPane("History", id="history"):
+                yield HistoryPane()
         yield Footer()
 
     def save_config(self) -> None:
