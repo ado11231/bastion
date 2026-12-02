@@ -1,4 +1,9 @@
-"""Schedule screen: how often Bastion updates and at what time."""
+"""Schedule screen: how often Bastion updates and at what time.
+
+The time is typed as hours and minutes, with am or pm picked from a dropdown beside it.
+A time typed with its own am or pm, or as a 24 hour time, still works and moves the
+dropdown to match.
+"""
 
 from __future__ import annotations
 
@@ -7,7 +12,7 @@ from datetime import time
 
 from rich.text import Text
 from textual.app import ComposeResult
-from textual.containers import Vertical
+from textual.containers import Horizontal, Vertical
 from textual.widgets import Input, Select, Static
 
 from bastion.menu.home import format_time
@@ -23,19 +28,24 @@ HOW_OFTEN = [
     ("Every 2 weeks", 14),
 ]
 
+HALVES = [("AM", "am"), ("PM", "pm")]
+
 # "9:00", "21:30", "9:00 am", "9:00pm"
 TIME_TEXT = re.compile(r"^\s*(\d{1,2}):(\d{2})\s*([ap]\.?m\.?)?\s*$", re.IGNORECASE)
 
 
-def parse_clock_time(text: str) -> time:
+def parse_clock_time(text: str, half: str | None = None) -> time:
     """Read a time typed as 24 hour "21:30" or 12 hour "9:30 pm".
 
+    `half` is "am" or "pm" from the dropdown. It applies when the text has no am or pm
+    of its own and the hour is 1 to 12. An hour of 0 or 13 to 23 is read as 24 hour.
     Raises ValueError if it is not a real time.
     """
     match = TIME_TEXT.match(text)
     if match is None:
         raise ValueError(f"not a time: {text!r}")
-    hour, minute, half = int(match[1]), int(match[2]), match[3]
+    hour, minute = int(match[1]), int(match[2])
+    half = match[3] or (half if 1 <= hour <= 12 else None)
     if half:
         if not 1 <= hour <= 12:
             raise ValueError(f"not a 12 hour time: {text!r}")
@@ -45,6 +55,10 @@ def parse_clock_time(text: str) -> time:
 
 def format_clock_time(value: time) -> str:
     return value.strftime("%-I:%M %p").lower()
+
+
+def half_of_day(value: time) -> str:
+    return "am" if value.hour < 12 else "pm"
 
 
 class SchedulePane(Vertical):
@@ -59,7 +73,9 @@ class SchedulePane(Vertical):
             yield Select(choices, value=schedule.every_days, allow_blank=False, id="every")
         with Vertical(classes="section") as clock:
             clock.border_title = "Time"
-            yield Input(format_clock_time(schedule.at), id="at")
+            with Horizontal(id="time-row"):
+                yield Input(schedule.at.strftime("%-I:%M"), id="at")
+                yield Select(HALVES, value=half_of_day(schedule.at), allow_blank=False, id="half")
             yield Static(id="time-help", classes="hint")
         with Vertical(classes="section") as upcoming:
             upcoming.border_title = "Upcoming"
@@ -83,6 +99,9 @@ class SchedulePane(Vertical):
             help_text.update(Text.assemble("Updates at ", (format_clock_time(at), GREEN)))
 
     def on_select_changed(self, event: Select.Changed) -> None:
+        if event.select.id == "half":
+            self.read_time()
+            return
         if event.value == self.app.config.schedule.every_days:
             return
         self.app.config.schedule.every_days = int(event.value)
@@ -90,11 +109,19 @@ class SchedulePane(Vertical):
         self.show_next_run()
 
     def on_input_changed(self, event: Input.Changed) -> None:
+        self.read_time()
+
+    def read_time(self) -> None:
+        """Read the typed time with the am or pm picked, and save it if it is new."""
+        half_select = self.query_one("#half", Select)
         try:
-            at = parse_clock_time(event.value)
+            at = parse_clock_time(self.query_one("#at", Input).value, half_select.value)
         except ValueError:
             self.show_time_help(None)
             return
+        # A time typed as "9:30 pm" or "21:30" moves the dropdown to match.
+        if half_select.value != half_of_day(at):
+            half_select.value = half_of_day(at)
         self.show_time_help(at)
         if at != self.app.config.schedule.at:
             self.app.config.schedule.at = at

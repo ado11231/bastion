@@ -1,7 +1,7 @@
 """The menu's colors, and helpers that color text the same way on every screen.
 
 Each color means one thing everywhere: green is updated or fine, yellow is held back,
-red is harmful or failed, blue is new or for information, and orange marks titles.
+red is harmful or failed, blue is new or for information, and purple marks titles.
 """
 
 from __future__ import annotations
@@ -23,12 +23,13 @@ GREEN_DIM = "#3e5035"
 GREEN_BRIGHT = "#b5e09a"
 YELLOW = "#e5c07b"
 RED = "#e06c75"
+PURPLE = "#c678dd"
 
 BASTION_THEME = Theme(
     name="bastion",
     primary=BLUE,
     secondary=MUTED,
-    accent=ORANGE,
+    accent=PURPLE,
     warning=YELLOW,
     error=RED,
     success=GREEN,

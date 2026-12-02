@@ -58,7 +58,7 @@ class PackagesPane(Vertical):
             yield Select(FILTERS, value="all", allow_blank=False, id="filter")
         with Vertical(id="package-list", classes="section") as package_list:
             package_list.border_title = "Packages"
-            table = RowTable(zebra_stripes=True, id="package-table")
+            table = RowTable(id="package-table")
             table.add_columns("", "Source", "Name", "Current", "Latest", "Status")
             yield table
 

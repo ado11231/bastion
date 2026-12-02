@@ -37,8 +37,20 @@ TabPane {
     padding-top: 0;
 }
 
+/* Tables sit on the screen's own background: no gray fill behind the rows or the
+   header. Only the row under the cursor is highlighted. */
 DataTable {
-    background: $surface;
+    background: transparent;
+}
+
+DataTable > .datatable--header {
+    background: transparent;
+    color: $text-muted;
+    text-style: bold;
+}
+
+DataTable > .datatable--even-row, DataTable > .datatable--odd-row {
+    background: transparent;
 }
 
 /* Buttons: no fill, just colored text in a thin rounded outline on the screen's own
@@ -188,19 +200,22 @@ FooterKey, FooterKey .footer-key--key, FooterKey .footer-key--description {
 }
 
 #status-row {
-    height: 5;
+    height: 3;
 }
 
-/* The switch and its words, centered beside the Update now button. */
+/* The switch and its words beside the Update now button: the switch level with the
+   button's top edge and the schedule level with its bottom edge. */
 #status-text {
     width: 1fr;
-    height: 5;
-    align-vertical: middle;
+    height: 3;
+}
+
+#schedule-summary {
+    margin-top: 1;
 }
 
 #update-now {
-    height: 5;
-    padding: 1 4;
+    padding: 0 3;
 }
 
 /* Packages */
@@ -268,8 +283,21 @@ PackageScreen {
 
 /* Schedule */
 
-#every, #at {
+#every {
     width: 32;
+}
+
+#time-row {
+    height: auto;
+}
+
+#at {
+    width: 18;
+}
+
+#half {
+    width: 12;
+    margin-left: 1;
 }
 
 #time-help {
@@ -285,7 +313,17 @@ PackageScreen {
 
 /* History */
 
+#history-columns {
+    height: 1fr;
+}
+
+/* The two boxes sit side by side, so both end at the bottom of the screen. */
+#history-columns .section {
+    margin-bottom: 0;
+}
+
 #history-runs {
+    width: 1fr;
     height: 1fr;
 }
 
@@ -294,5 +332,7 @@ PackageScreen {
 }
 
 #history-details {
-    height: 9;
+    width: 34;
+    height: 1fr;
+    margin-left: 1;
 }

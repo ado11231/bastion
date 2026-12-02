@@ -231,6 +231,12 @@ def test_parse_clock_time(text, expected):
     assert parse_clock_time(text) == expected
 
 
+def test_parse_clock_time_uses_the_dropdown_half_only_when_needed():
+    assert parse_clock_time("9:30", "pm") == time(21, 30)
+    assert parse_clock_time("9:30 am", "pm") == time(9, 30)
+    assert parse_clock_time("21:30", "am") == time(21, 30)
+
+
 @pytest.mark.parametrize("text", ["", "9", "25:00", "9:75", "13:00 pm", "nine"])
 def test_parse_clock_time_rejects(text):
     with pytest.raises(ValueError):
@@ -254,6 +260,21 @@ def test_schedule_is_saved(paths):
         app.query_one("#at", Input).value = "7:30 pm"
         await pilot.pause()
         assert load_config(paths.config).schedule.at == time(19, 30)
+
+        # The dropdown picks am or pm for a time typed without one.
+        app.query_one("#half", Select).value = "am"
+        app.query_one("#at", Input).value = "6:15"
+        await pilot.pause()
+        assert load_config(paths.config).schedule.at == time(6, 15)
+        app.query_one("#half", Select).value = "pm"
+        await pilot.pause()
+        assert load_config(paths.config).schedule.at == time(18, 15)
+
+        # A 24 hour time moves the dropdown to match.
+        app.query_one("#at", Input).value = "21:00"
+        await pilot.pause()
+        assert app.query_one("#half", Select).value == "pm"
+        assert load_config(paths.config).schedule.at == time(21, 0)
 
     run_app(paths, test)
 
@@ -323,19 +344,30 @@ def test_history_lists_runs_and_shows_details(paths):
         assert table.row_count == 2
         # Newest first.
         # Zero counts show as a dash.
-        assert [str(cell) for cell in table.get_row_at(0)[1:]] == [
-            "under 1 min",
-            "-",
-            "1",
-            "-",
-            "1",
+        assert [str(cell) for cell in table.get_row_at(0)[:3]] == [
+            "Mon Nov 2",
+            "9:00 AM",
+            "<1 min",
         ]
-        assert "Held back: npm:x" in text_of(app, "#run-details")
+        assert [str(cell) for cell in table.get_row_at(0)[3:]] == ["-", "1", "-", "1"]
+        details = text_of(app, "#run-details")
+        assert details.startswith("Monday, November 2\n9:00 AM, took <1 min")
+        assert "Held back  1\n  x  npm" in details
+        assert "Failed  1\n  y  brew" in details
 
         table.focus()
         await pilot.press("down")
         await pilot.pause()
-        assert text_of(app, "#run-details") == "Updated: brew:bat"
+        assert text_of(app, "#run-details").endswith("Updated  1\n  bat  brew")
+
+    run_app(paths, test)
+
+
+def test_history_says_when_there_are_no_runs(paths):
+    async def test(app, pilot):
+        await open_tab(app, pilot, "history")
+        assert app.query_one("#history-empty").display
+        assert not app.query_one("#history-table").display
 
     run_app(paths, test)
 

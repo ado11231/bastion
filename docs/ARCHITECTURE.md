@@ -154,7 +154,7 @@ class Source:
 * Lives in `menu/`. Built with Textual.
 * One file per screen, shown as tabs by `app.py`. Each screen reads & writes `config.toml`.
 * A tab reads the saved files again each time it is shown, so a change on one tab shows on the others.
-* `theme.py` holds the colors & `bastion.tcss` holds every screen's layout. Each color means one thing everywhere: green is updated, yellow is held back, red is harmful or failed, blue is new, orange marks titles.
+* `theme.py` holds the colors & `bastion.tcss` holds every screen's layout. Each color means one thing everywhere: green is updated, yellow is held back, red is harmful or failed, blue is new, purple marks titles.
 * While the menu is open, the whole terminal window takes the menu's background color & goes back to normal when it closes.
 
 | File | Screen |
@@ -165,7 +165,7 @@ class Source:
 | `schedule.py` | How often & what time. |
 | `security.py` | Strictness, held back updates & overrides. |
 | `settings.py` | New package handling & cleanup. |
-| `history.py` | Past runs. |
+| `history.py` | Past runs on the left, and every package the chosen run touched on the right. |
 | `widgets.py` | Shared widgets: a table that leaves left and right free, and the on and off slider. |
 
 | Key | Does |
