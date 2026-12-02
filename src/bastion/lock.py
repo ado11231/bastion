@@ -37,3 +37,12 @@ def run_lock(path: Path) -> Iterator[None]:
         yield
     finally:
         os.close(fd)  # closing the file releases the flock
+
+
+def is_running(path: Path) -> bool:
+    """Return True if a run holds the lock right now. Used by the menu to show progress."""
+    try:
+        with run_lock(path):
+            return False
+    except AlreadyRunning:
+        return True

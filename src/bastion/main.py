@@ -50,6 +50,12 @@ def main(argv: list[str] | None = None) -> int:
             runner.run(paths, force=args.now)
         return 0
 
+    if command == "menu":
+        from bastion.menu.app import BastionApp
+
+        BastionApp(paths).run()
+        return 0
+
     if command == "install":
         from bastion.launchd import agent
 
@@ -60,15 +66,12 @@ def main(argv: list[str] | None = None) -> int:
         print("Bastion will check for updates every hour and at login.")
         return 0
 
-    if command == "uninstall":
-        from bastion.launchd import agent
+    # The only command left is uninstall.
+    from bastion.launchd import agent
 
-        agent.uninstall()
-        print("Bastion will no longer start on its own. Your settings are kept.")
-        return 0
-
-    print(f"bastion {command}: not built yet", file=sys.stderr)
-    return 1
+    agent.uninstall()
+    print("Bastion will no longer start on its own. Your settings are kept.")
+    return 0
 
 
 if __name__ == "__main__":
