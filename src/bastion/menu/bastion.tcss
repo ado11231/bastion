@@ -187,10 +187,20 @@ FooterKey, FooterKey .footer-key--key, FooterKey .footer-key--description {
     height: 1fr;
 }
 
+#status-row {
+    height: 5;
+}
+
+/* The switch and its words, centered beside the Update now button. */
+#status-text {
+    width: 1fr;
+    height: 5;
+    align-vertical: middle;
+}
+
 #update-now {
     height: 5;
     padding: 1 4;
-    margin-top: 1;
 }
 
 /* Packages */

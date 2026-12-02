@@ -159,7 +159,7 @@ class Source:
 
 | File | Screen |
 | --- | --- |
-| `home.py` | On or off, last run, next run, Update now. The right half is kept empty for ASCII art. |
+| `home.py` | On or off beside Update now, last run, next run. The right half is kept empty for ASCII art. |
 | `packages.py` | The package list, search, filters & select all. |
 | `package.py` | Settings for one package. A popup opened from Packages or Security. |
 | `schedule.py` | How often & what time. |

@@ -71,19 +71,22 @@ class HomePane(Horizontal):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="home-info"):
+            # The two controls sit together: the on and off switch, then Update now.
             with Vertical(classes="section") as status:
                 status.border_title = "Status"
-                with Horizontal(classes="switch-row"):
-                    yield Toggle(value=self.app.config.enabled, id="enabled")
-                    yield Static(id="enabled-label")
-                yield Static(id="schedule-summary", classes="hint")
+                with Horizontal(id="status-row"):
+                    with Vertical(id="status-text"):
+                        with Horizontal(classes="switch-row"):
+                            yield Toggle(value=self.app.config.enabled, id="enabled")
+                            yield Static(id="enabled-label")
+                        yield Static(id="schedule-summary", classes="hint")
+                    yield Button("Update now", id="update-now", variant="primary")
             with Vertical(classes="section") as last_run:
                 last_run.border_title = "Previous"
                 yield Static(id="last-run")
             with Vertical(classes="section") as next_run:
                 next_run.border_title = "Upcoming"
                 yield Static(id="next-run")
-            yield Button("Update now", id="update-now", variant="primary")
         # Left empty on purpose: space for ASCII art later.
         yield Vertical(id="home-art")
 
@@ -98,13 +101,13 @@ class HomePane(Horizontal):
         running = is_running(self.app.paths.lock)
 
         if config.enabled:
-            label = Text.assemble(("On", f"bold {GREEN}"), "  Bastion updates on its own")
+            label = Text("On", style=f"bold {GREEN}")
+            summary = f"Updates {describe_schedule(config.schedule)}"
         else:
-            label = Text.assemble(("Off", f"bold {RED}"), "  Nothing updates until turned on")
+            label = Text("Off", style=f"bold {RED}")
+            summary = "Nothing updates until turned on"
         self.query_one("#enabled-label", Static).update(label)
-        self.query_one("#schedule-summary", Static).update(
-            f"Updates {describe_schedule(config.schedule)}"
-        )
+        self.query_one("#schedule-summary", Static).update(summary)
 
         last_run = describe_run(state.history[0]) if state.history else Text("Never", MUTED)
         self.query_one("#last-run", Static).update(last_run)

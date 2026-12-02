@@ -19,6 +19,8 @@ MUTED = "#7f848e"
 BLUE = "#61afef"
 ORANGE = "#d19a66"
 GREEN = "#98c379"
+GREEN_DIM = "#3e5035"
+GREEN_BRIGHT = "#b5e09a"
 YELLOW = "#e5c07b"
 RED = "#e06c75"
 
