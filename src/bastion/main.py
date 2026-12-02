@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
+
+from bastion.store.paths import Paths
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -21,9 +24,32 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def start_logging(paths: Paths) -> None:
+    """Write the full details of every run to the log file."""
+    paths.log.parent.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(
+        filename=paths.log,
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     command = args.command or "menu"
+    paths = Paths.default()
+
+    if command == "run":
+        # Imported here so opening the menu does not load every source.
+        from bastion import runner
+
+        start_logging(paths)
+        if args.list_only:
+            runner.refresh_package_list(paths)
+        else:
+            runner.run(paths, force=args.now)
+        return 0
+
     print(f"bastion {command}: not built yet", file=sys.stderr)
     return 1
 

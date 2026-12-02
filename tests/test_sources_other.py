@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from bastion.models import Outcome, Package, SourceName, Update
 from bastion.protect import CommandResult
 from bastion.sources import mas, pipx
@@ -58,6 +60,12 @@ def test_npm_outdated_skips_packages_that_are_not_installed():
 
 def test_npm_empty_output_means_nothing_outdated():
     assert parse_npm_outdated("") == []
+
+
+def test_npm_error_is_raised_not_read_as_a_package():
+    output = '{"error": {"code": "ENOENT", "summary": "ENOENT: no such file or directory"}}'
+    with pytest.raises(RuntimeError, match="ENOENT"):
+        parse_npm_outdated(output)
 
 
 # pipx

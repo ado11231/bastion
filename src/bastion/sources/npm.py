@@ -12,9 +12,17 @@ UPGRADE_TIMEOUT_SECONDS = 10 * 60
 LIST_TIMEOUT_SECONDS = 2 * 60
 
 
+def read_json(output: str) -> dict:
+    """Read npm's JSON output. npm reports its own errors as {"error": {...}}, so raise those."""
+    data = json.loads(output or "{}")
+    if isinstance(data.get("error"), dict):
+        raise RuntimeError(data["error"].get("summary", "npm failed"))
+    return data
+
+
 def parse_installed(output: str) -> list[Package]:
     """Read `npm ls -g --json --depth=0`."""
-    dependencies = json.loads(output or "{}").get("dependencies", {})
+    dependencies = read_json(output).get("dependencies", {})
     return [
         Package(SourceName.NPM, name, details["version"])
         for name, details in dependencies.items()
@@ -28,7 +36,7 @@ def parse_outdated(output: str) -> list[Update]:
     An entry with no "current" is not actually installed, so it is left out.
     """
     updates = []
-    for name, details in json.loads(output or "{}").items():
+    for name, details in read_json(output).items():
         current, latest = details.get("current"), details.get("latest")
         if current and latest and current != latest:
             updates.append(Update(Package(SourceName.NPM, name, current), latest))
