@@ -34,6 +34,11 @@ BASTION_THEME = Theme(
     surface=SURFACE,
     panel=PANEL,
     dark=True,
+    # The key line at the bottom sits on the plain background, not a lighter strip.
+    variables={
+        "footer-background": BACKGROUND,
+        "footer-description-foreground": MUTED,
+    },
 )
 
 # The color of each package status in the Packages list.

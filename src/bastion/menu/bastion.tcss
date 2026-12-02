@@ -34,65 +34,137 @@ TabPane {
 }
 
 .switch-row Static {
-    padding-top: 1;
+    padding-top: 0;
 }
 
 DataTable {
     background: $surface;
 }
 
-/* Buttons: one flat line, softly tinted in the button's color, filled on hover and focus. */
+/* Buttons: no fill, just colored text in a thin rounded outline on the screen's own
+   background. The outline is faint until the button has focus or the mouse is over it. */
 Button {
-    height: 1;
+    height: 3;
     min-width: 0;
-    border: none;
-    padding: 0 3;
-    background: $panel;
+    padding: 0 2;
+    background: transparent;
     color: $foreground;
+    border: round $foreground 30%;
     text-style: bold;
 }
 
 Button:hover, Button:focus {
-    background: $panel-lighten-2;
+    background: transparent;
+    border: round $foreground;
     text-style: bold;
 }
 
 Button.-active {
+    background: transparent;
     tint: transparent;
 }
 
 Button.-primary {
-    background: $primary 20%;
     color: $primary;
+    border: round $primary 40%;
 }
 
 Button.-primary:hover, Button.-primary:focus {
-    background: $primary;
-    color: $background;
+    border: round $primary;
 }
 
 Button.-warning {
-    background: $warning 20%;
     color: $warning;
+    border: round $warning 40%;
 }
 
 Button.-warning:hover, Button.-warning:focus {
-    background: $warning;
-    color: $background;
+    border: round $warning;
 }
 
 Button:disabled {
-    background: $panel;
     color: $text-disabled;
+    border: round $foreground 15%;
 }
 
-/* Radio choices sit inside a titled section, so they need no box of their own. */
-.section RadioSet {
+/* Radio choices sit inside a titled section, so they need no box of their own.
+   The circle has no box around it, and the choice under the cursor shows only in
+   bold text, with no highlight behind it. */
+.section RadioSet, .section RadioSet:focus {
     width: auto;
     border: none;
     background: transparent;
+    background-tint: transparent;
     padding: 0;
     margin: 1 0;
+}
+
+RadioSet > RadioButton > .toggle--button {
+    background: transparent;
+    color: $text-muted;
+}
+
+RadioSet > RadioButton.-on > .toggle--button {
+    background: transparent;
+    color: $success;
+}
+
+RadioSet > RadioButton > .toggle--label,
+RadioSet:focus > RadioButton.-selected > .toggle--label,
+RadioSet:blur > RadioButton.-selected > .toggle--label {
+    background: transparent;
+    color: $foreground;
+    text-style: none;
+}
+
+RadioSet:focus > RadioButton.-selected > .toggle--label {
+    color: $accent;
+    text-style: bold;
+}
+
+/* Checkboxes in the package popup match: no box, no highlight. */
+Checkbox, Checkbox:focus {
+    border: none;
+    background: transparent;
+    background-tint: transparent;
+}
+
+Checkbox > .toggle--button {
+    background: transparent;
+    color: $panel-lighten-2;
+}
+
+Checkbox.-on > .toggle--button {
+    background: transparent;
+    color: $success;
+}
+
+Checkbox > .toggle--label, Checkbox:focus > .toggle--label {
+    background: transparent;
+    color: $foreground;
+    text-style: none;
+}
+
+Checkbox:focus > .toggle--label {
+    color: $accent;
+    text-style: bold;
+}
+
+/* The on and off switch on Home sits on the section's background, not in a box. */
+Switch, Switch:focus {
+    border: none;
+    padding: 0;
+    background: transparent;
+    background-tint: transparent;
+}
+
+/* The key line at the bottom: keys in the accent color, no highlight behind them. */
+Footer {
+    background: $background;
+}
+
+FooterKey, FooterKey .footer-key--key, FooterKey .footer-key--description {
+    background: transparent;
 }
 
 /* Home */
@@ -113,6 +185,8 @@ Button:disabled {
 }
 
 #update-now {
+    height: 5;
+    padding: 1 4;
     margin-top: 1;
 }
 
@@ -158,10 +232,6 @@ PackageScreen {
     padding: 1 2;
 }
 
-#package-box Checkbox {
-    background: $surface;
-}
-
 #package-box .row {
     height: auto;
     margin-top: 1;
@@ -173,11 +243,6 @@ PackageScreen {
 
 #package-box Button {
     margin: 0 1 0 0;
-}
-
-/* These sit beside the three line date box, so they drop to its middle line. */
-#package-box #override, #package-box #remove-override {
-    margin: 1 1 0 0;
 }
 
 #versions {
