@@ -154,10 +154,12 @@ class Source:
 * Lives in `menu/`. Built with Textual.
 * One file per screen, shown as tabs by `app.py`. Each screen reads & writes `config.toml`.
 * A tab reads the saved files again each time it is shown, so a change on one tab shows on the others.
+* `theme.py` holds the colors & `bastion.tcss` holds every screen's layout. Each color means one thing everywhere: green is updated, yellow is held back, red is harmful or failed, blue is new, orange marks titles.
+* While the menu is open, the whole terminal window takes the menu's background color & goes back to normal when it closes.
 
 | File | Screen |
 | --- | --- |
-| `home.py` | On or off, last run, next run, Update now. |
+| `home.py` | On or off, last run, next run, Update now. The right half is kept empty for ASCII art. |
 | `packages.py` | The package list, search, filters & select all. |
 | `package.py` | Settings for one package. A popup opened from Packages or Security. |
 | `schedule.py` | How often & what time. |

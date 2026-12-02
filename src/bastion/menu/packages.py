@@ -13,9 +13,10 @@ from rich.text import Text
 from textual import work
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
-from textual.widgets import DataTable, Input, Label, Select
+from textual.widgets import DataTable, Input, Select
 
 from bastion.menu.package import PackageScreen
+from bastion.menu.theme import GREEN, STATUS_COLORS, colored, muted
 from bastion.store.config import NewPackages, PackageSettings
 from bastion.store.packages import PackageRow, load_packages
 from bastion.store.state import load_state
@@ -39,35 +40,22 @@ class PackagesPane(Vertical):
         ("a", "toggle_source", "Check all in source"),
         ("r", "refresh_list", "Refresh"),
     ]
-    DEFAULT_CSS = """
-    PackagesPane Horizontal {
-        height: auto;
-    }
-    PackagesPane Input {
-        width: 1fr;
-    }
-    PackagesPane Select {
-        width: 26;
-    }
-    PackagesPane #status {
-        color: $text-muted;
-        margin: 0 1;
-    }
-    """
 
     def __init__(self) -> None:
         super().__init__()
         self.rows: list[PackageRow] = []
         self.held_back: dict[str, dict[str, str]] = {}
+        self.refreshing = False
 
     def compose(self) -> ComposeResult:
-        with Horizontal():
+        with Horizontal(id="package-toolbar"):
             yield Input(placeholder="Search by name", id="search")
             yield Select(FILTERS, value="all", allow_blank=False, id="filter")
-        yield Label("", id="status")
-        table = DataTable(cursor_type="row", zebra_stripes=True, id="package-table")
-        table.add_columns("", "Source", "Name", "Current", "Latest", "Status")
-        yield table
+        with Vertical(id="package-list", classes="section") as package_list:
+            package_list.border_title = "Packages"
+            table = DataTable(cursor_type="row", zebra_stripes=True, id="package-table")
+            table.add_columns("", "Source", "Name", "Current", "Latest", "Status")
+            yield table
 
     def on_mount(self) -> None:
         self.load_rows()
@@ -76,6 +64,8 @@ class PackagesPane(Vertical):
     def on_show(self) -> None:
         # Settings and Security can change what is new or held back, so show it again.
         self.fill_table()
+        # Focus the list, so the arrow keys work and its keys show in the footer.
+        self.query_one("#package-table", DataTable).focus()
 
     # Reading and showing the list
 
@@ -96,6 +86,17 @@ class PackagesPane(Vertical):
         if self.is_new(row.key):
             return "new"
         return ""
+
+    def show_summary(self) -> None:
+        """Sum up the whole list along the bottom of its box."""
+        if self.refreshing:
+            summary = "Looking for updates..."
+        else:
+            updates = sum(1 for row in self.rows if row.latest)
+            summary = f"{len(self.rows)} packages, {updates} with updates"
+            if self.held_back:
+                summary += f", {len(self.held_back)} held back"
+        self.query_one("#package-list").border_subtitle = summary
 
     def visible_rows(self) -> list[PackageRow]:
         """The rows that match the search box and the filter."""
@@ -121,19 +122,22 @@ class PackagesPane(Vertical):
         table.clear()
         for row in self.visible_rows():
             settings = self.app.config.package(row.key)
-            # Plain Text, because Rich would read "[x]" as a style tag and hide it.
-            mark = Text("[x]" if settings.checked and not settings.always_skip else "[ ]")
+            checked = settings.checked and not settings.always_skip
+            # Text, because Rich would read a plain "[x]" string as a style tag and hide it.
+            mark = colored("[x]", GREEN) if checked else muted("[ ]")
+            status = self.status(row)
             table.add_row(
                 mark,
-                row.source,
-                row.name,
+                muted(row.source),
+                Text(row.name, style="bold" if row.latest else ""),
                 row.current,
-                row.latest or "",
-                self.status(row),
+                colored(row.latest, GREEN) if row.latest else "",
+                colored(status, STATUS_COLORS[status]) if status else "",
                 key=row.key,
             )
         if selected is not None and selected in table.rows:
             table.move_cursor(row=table.get_row_index(selected))
+        self.show_summary()
 
     def selected_key(self) -> str | None:
         table = self.query_one("#package-table", DataTable)
@@ -195,8 +199,8 @@ class PackagesPane(Vertical):
     @work(exclusive=True)
     async def refresh_list(self) -> None:
         """Build a fresh package list in the background, then show it."""
-        status = self.query_one("#status", Label)
-        status.update("Looking for updates...")
+        self.refreshing = True
+        self.show_summary()
         process = await asyncio.create_subprocess_exec(
             *refresh_command(),
             stdin=asyncio.subprocess.DEVNULL,
@@ -204,5 +208,7 @@ class PackagesPane(Vertical):
             stderr=asyncio.subprocess.DEVNULL,
         )
         await process.wait()
+        self.refreshing = False
         self.load_rows()
-        status.update("" if process.returncode == 0 else "Could not refresh the list. See the log.")
+        if process.returncode != 0:
+            self.notify("Could not refresh the list. See the log.", severity="error")

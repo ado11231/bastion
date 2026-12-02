@@ -1,0 +1,171 @@
+/* Every screen's layout, grouped by screen. Colors come from the theme in theme.py. */
+
+/* Shared */
+
+Screen {
+    background: $background;
+}
+
+TabPane {
+    padding: 1 2;
+}
+
+/* A titled box that groups related things on a screen. */
+.section {
+    height: auto;
+    border: round $panel-lighten-2;
+    border-title-color: $accent;
+    border-title-style: bold;
+    border-subtitle-color: $text-muted;
+    padding: 0 1;
+    margin-bottom: 1;
+}
+
+.hint {
+    color: $text-muted;
+}
+
+.switch-row {
+    height: auto;
+}
+
+.switch-row Switch {
+    margin-right: 1;
+}
+
+.switch-row Static {
+    padding-top: 1;
+}
+
+DataTable {
+    background: $surface;
+}
+
+/* Radio choices sit inside a titled section, so they need no box of their own. */
+.section RadioSet {
+    width: auto;
+    border: none;
+    background: transparent;
+    padding: 0;
+    margin: 1 0;
+}
+
+/* Home */
+
+#home-columns {
+    height: 1fr;
+}
+
+#home-info {
+    width: 64;
+    height: 1fr;
+}
+
+/* Left empty on purpose: space for ASCII art later. */
+#home-art {
+    width: 1fr;
+    height: 1fr;
+}
+
+#update-now {
+    margin-top: 1;
+}
+
+/* Packages */
+
+#package-toolbar {
+    height: auto;
+    margin-bottom: 1;
+}
+
+#search {
+    width: 1fr;
+}
+
+#filter {
+    width: 28;
+    margin-left: 1;
+}
+
+#package-list {
+    height: 1fr;
+}
+
+#package-table {
+    height: 1fr;
+}
+
+/* Package popup */
+
+PackageScreen {
+    align: center middle;
+    background: $background 60%;
+}
+
+#package-box {
+    width: 72;
+    height: auto;
+    max-height: 90%;
+    border: round $accent;
+    border-title-color: $accent;
+    border-title-style: bold;
+    background: $surface;
+    padding: 1 2;
+}
+
+#package-box Checkbox {
+    background: $surface;
+}
+
+#package-box .row {
+    height: auto;
+    margin-top: 1;
+}
+
+#until {
+    width: 26;
+}
+
+#package-box Button {
+    margin-right: 1;
+}
+
+#versions {
+    margin-bottom: 1;
+}
+
+#held-back-info {
+    margin-top: 1;
+}
+
+/* Schedule */
+
+#every, #at {
+    width: 32;
+    margin-bottom: 1;
+}
+
+#time-help {
+    margin-bottom: 1;
+}
+
+/* Security */
+
+#held-back-table, #overrides-table {
+    height: auto;
+    max-height: 10;
+}
+
+/* History */
+
+#history-runs {
+    height: 1fr;
+}
+
+#history-table {
+    height: 1fr;
+}
+
+#history-details {
+    height: 9;
+}

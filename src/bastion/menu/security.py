@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from textual.app import ComposeResult
 from textual.containers import Vertical
-from textual.widgets import DataTable, Label, RadioButton, RadioSet
+from textual.widgets import DataTable, RadioButton, RadioSet, Static
 
 from bastion.menu.package import PackageScreen
+from bastion.menu.theme import YELLOW, colored, reason_text
 from bastion.store.config import Strictness
 from bastion.store.packages import PackageRow, load_packages
 from bastion.store.state import load_state
@@ -14,40 +15,35 @@ from bastion.store.state import load_state
 
 class SecurityPane(Vertical):
     BINDINGS = [("d", "remove_override", "Remove override")]
-    DEFAULT_CSS = """
-    SecurityPane RadioSet {
-        margin-bottom: 1;
-    }
-    SecurityPane DataTable {
-        height: auto;
-        max-height: 10;
-        margin-bottom: 1;
-    }
-    SecurityPane .hint {
-        color: $text-muted;
-    }
-    """
 
     def compose(self) -> ComposeResult:
         strictness = self.app.config.strictness
-        yield Label("Hold back updates whose new version has")
-        with RadioSet(id="strictness"):
-            yield RadioButton(
-                "Critical flaws only", strictness is Strictness.CRITICAL, id="critical"
-            )
-            yield RadioButton("Critical or High flaws", strictness is Strictness.HIGH, id="high")
+        with Vertical(classes="section") as strictness_box:
+            strictness_box.border_title = "Strictness"
+            yield Static("Hold back a tool's update when its new version has:", classes="hint")
+            with RadioSet(id="strictness"):
+                yield RadioButton(
+                    "Critical flaws only", strictness is Strictness.CRITICAL, id="critical"
+                )
+                yield RadioButton(
+                    "Critical or High flaws", strictness is Strictness.HIGH, id="high"
+                )
 
-        yield Label("Held back updates")
-        held = DataTable(cursor_type="row", id="held-back-table")
-        held.add_columns("Package", "Version", "Why")
-        yield held
-        yield Label("Press enter on one to install it anyway.", classes="hint")
+        with Vertical(classes="section") as held_box:
+            held_box.border_title = "Held back updates"
+            held_box.border_subtitle = "enter: install anyway"
+            held = DataTable(cursor_type="row", id="held-back-table")
+            held.add_columns("Package", "Version", "Why")
+            yield held
+            yield Static("Nothing is held back.", id="held-back-empty", classes="hint")
 
-        yield Label("\nOverrides")
-        overrides = DataTable(cursor_type="row", id="overrides-table")
-        overrides.add_columns("Package", "Installs", "Until")
-        yield overrides
-        yield Label("Press d on one to remove it.", classes="hint")
+        with Vertical(classes="section") as overrides_box:
+            overrides_box.border_title = "Overrides"
+            overrides_box.border_subtitle = "d: remove"
+            overrides = DataTable(cursor_type="row", id="overrides-table")
+            overrides.add_columns("Package", "Installs", "Until")
+            yield overrides
+            yield Static("No overrides.", id="overrides-empty", classes="hint")
 
     def on_show(self) -> None:
         # Other tabs can hold back or override packages, so read again each time.
@@ -57,7 +53,9 @@ class SecurityPane(Vertical):
         held = self.query_one("#held-back-table", DataTable)
         held.clear()
         for key, details in load_state(self.app.paths.state).held_back.items():
-            held.add_row(key, details["version"], details["reason"], key=key)
+            held.add_row(
+                key, colored(details["version"], YELLOW), reason_text(details["reason"]), key=key
+            )
 
         overrides = self.query_one("#overrides-table", DataTable)
         overrides.clear()
@@ -65,6 +63,11 @@ class SecurityPane(Vertical):
             if settings.override is not None:
                 until = str(settings.override.until or "no end date")
                 overrides.add_row(key, settings.override.version, until, key=key)
+
+        # Show a short note instead of an empty table.
+        for table, empty_id in ((held, "#held-back-empty"), (overrides, "#overrides-empty")):
+            table.display = table.row_count > 0
+            self.query_one(empty_id).display = table.row_count == 0
 
     def on_radio_set_changed(self, event: RadioSet.Changed) -> None:
         self.app.config.strictness = Strictness(event.pressed.id)

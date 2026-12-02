@@ -51,9 +51,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if command == "menu":
-        from bastion.menu.app import BastionApp
+        from bastion.menu.app import run_menu
 
-        BastionApp(paths).run()
+        run_menu(paths)
         return 0
 
     if command == "install":

@@ -14,9 +14,10 @@ from textual.widgets import (
 )
 
 from bastion.menu import home, packages
-from bastion.menu.app import BastionApp
+from bastion.menu.app import SET_TERMINAL_BACKGROUND, BastionApp
 from bastion.menu.package import PackageScreen
 from bastion.menu.schedule import parse_clock_time
+from bastion.menu.theme import BACKGROUND, RATING_COLORS, RED, reason_text
 from bastion.store.config import (
     Config,
     NewPackages,
@@ -56,8 +57,9 @@ def text_of(app, selector):
 
 def test_home_shows_never_run(paths):
     async def test(app, pilot):
-        assert "never" in text_of(app, "#last-run")
-        assert "next hourly check" in text_of(app, "#next-run")
+        assert text_of(app, "#last-run") == "Never"
+        assert text_of(app, "#next-run") == "At the next hourly check"
+        assert "every day at 9:00 am" in text_of(app, "#schedule-summary")
 
     run_app(paths, test)
 
@@ -70,7 +72,7 @@ def test_home_shows_last_run(paths):
 
     async def test(app, pilot):
         assert "2 updated" in text_of(app, "#last-run")
-        assert text_of(app, "#next-run").startswith("Next run: ")
+        assert text_of(app, "#next-run").endswith(("AM", "PM"))
 
     run_app(paths, test)
 
@@ -320,7 +322,14 @@ def test_history_lists_runs_and_shows_details(paths):
         table = app.query_one("#history-table", DataTable)
         assert table.row_count == 2
         # Newest first.
-        assert table.get_row_at(0)[1:] == ["under 1 min", "0", "1", "0", "1"]
+        # Zero counts show as a dash.
+        assert [str(cell) for cell in table.get_row_at(0)[1:]] == [
+            "under 1 min",
+            "-",
+            "1",
+            "-",
+            "1",
+        ]
         assert "Held back: npm:x" in text_of(app, "#run-details")
 
         table.focus()
@@ -333,3 +342,22 @@ def test_history_lists_runs_and_shows_details(paths):
 
 def at_time(day: int) -> datetime:
     return datetime(2026, 11, day, 9, 0).astimezone()
+
+
+# colors
+
+
+def test_reasons_are_colored_by_rating():
+    text = reason_text("CVE-1 critical, GHSA-2 medium, MAL-3 harmful")
+    assert str(text) == "CVE-1 critical, GHSA-2 medium, MAL-3 harmful"
+    colored_words = {str(text)[span.start : span.end]: str(span.style) for span in text.spans}
+    assert colored_words == {
+        "critical": RATING_COLORS["critical"],
+        "medium": RATING_COLORS["medium"],
+        "MAL-3 harmful": f"bold {RED}",
+    }
+
+
+def test_menu_sets_the_whole_terminal_background():
+    # The escape code must carry the same gray the menu draws with.
+    assert BACKGROUND in SET_TERMINAL_BACKGROUND

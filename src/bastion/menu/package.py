@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from datetime import date
 
+from rich.text import Text
 from textual.app import ComposeResult
 from textual.containers import Horizontal, VerticalScroll
 from textual.screen import ModalScreen
-from textual.widgets import Button, Checkbox, Input, Label, Static
+from textual.widgets import Button, Checkbox, Input, Static
 
+from bastion.menu.theme import GREEN, RED, YELLOW, muted, reason_text
 from bastion.store.config import Override, PackageSettings
 from bastion.store.packages import PackageRow
 
@@ -26,38 +28,6 @@ class PackageScreen(ModalScreen[bool]):
     """Changes `settings` in place. Closes with True if anything changed."""
 
     BINDINGS = [("escape", "close", "Close")]
-    DEFAULT_CSS = """
-    PackageScreen {
-        align: center middle;
-    }
-    PackageScreen > VerticalScroll {
-        width: 70;
-        height: auto;
-        max-height: 90%;
-        padding: 1 2;
-        border: thick $primary;
-        background: $surface;
-    }
-    PackageScreen .title {
-        text-style: bold;
-    }
-    PackageScreen Static {
-        margin-bottom: 1;
-    }
-    PackageScreen #held-back {
-        margin-top: 1;
-    }
-    PackageScreen Horizontal {
-        height: auto;
-        margin-top: 1;
-    }
-    PackageScreen #until {
-        width: 26;
-    }
-    PackageScreen Button {
-        margin-right: 1;
-    }
-    """
 
     def __init__(
         self, row: PackageRow, settings: PackageSettings, held_back: dict[str, str] | None
@@ -70,12 +40,14 @@ class PackageScreen(ModalScreen[bool]):
 
     def compose(self) -> ComposeResult:
         row, settings = self.row, self.settings
-        with VerticalScroll():
-            yield Label(f"{row.name} ({row.source})", classes="title")
-            versions = f"You have {row.current or 'unknown'}."
+        with VerticalScroll(id="package-box") as box:
+            box.border_title = f"{row.name} ({row.source})"
+            versions = Text.assemble("You have ", row.current or "an unknown version")
             if row.latest:
-                versions += f" {row.latest} is out."
-            yield Static(versions)
+                versions.append(", and ")
+                versions.append(row.latest, style=GREEN)
+                versions.append(" is out")
+            yield Static(versions, id="versions")
 
             yield Checkbox("Update this package", settings.checked, id="checked", compact=True)
             yield Checkbox(
@@ -87,16 +59,17 @@ class PackageScreen(ModalScreen[bool]):
             yield Checkbox("Always skip", settings.always_skip, id="skip", compact=True)
 
             if self.held_back:
-                yield Static(
-                    f"{self.held_back['version']} is held back: {self.held_back['reason']}",
-                    id="held-back",
-                )
+                held = Text(f"{self.held_back['version']} is held back: ", style=YELLOW)
+                held.append_text(reason_text(self.held_back["reason"]))
+                yield Static(held, id="held-back-info")
                 if "harmful" in self.held_back["reason"]:
-                    yield Static("This package is marked as harmful and is never installed.")
+                    yield Static(
+                        Text("This package is marked as harmful and is never installed.", RED)
+                    )
                 else:
                     yield from self.compose_override()
 
-            with Horizontal():
+            with Horizontal(classes="row"):
                 yield Button("Done", id="done", variant="primary")
 
     def compose_override(self) -> ComposeResult:
@@ -104,8 +77,8 @@ class PackageScreen(ModalScreen[bool]):
         override = self.settings.override
         if override is not None:
             until = f" until {override.until}" if override.until else ""
-            yield Static(f"Override set: installs {override.version}{until}.", id="override-info")
-        with Horizontal():
+            yield Static(muted(f"Override set: installs {override.version}{until}."))
+        with Horizontal(classes="row"):
             yield Input(placeholder="End date YYYY-MM-DD", id="until")
             yield Button("Install anyway", id="override", variant="warning")
             if override is not None:
