@@ -1,0 +1,32 @@
+{
+  "formulae": [
+    {
+      "name": "bat",
+      "installed_versions": ["0.26.1"],
+      "current_version": "0.27.0",
+      "pinned": false,
+      "pinned_version": null
+    },
+    {
+      "name": "python@3.13",
+      "installed_versions": ["3.13.8", "3.13.9"],
+      "current_version": "3.13.10",
+      "pinned": false,
+      "pinned_version": null
+    },
+    {
+      "name": "postgresql@16",
+      "installed_versions": ["16.4"],
+      "current_version": "16.6",
+      "pinned": true,
+      "pinned_version": "16.4"
+    }
+  ],
+  "casks": [
+    {
+      "name": "visual-studio-code",
+      "installed_versions": ["1.105.0"],
+      "current_version": "1.106.1"
+    }
+  ]
+}

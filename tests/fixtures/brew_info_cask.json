@@ -1,0 +1,23 @@
+{
+  "formulae": [],
+  "casks": [
+    {
+      "token": "kitty",
+      "artifacts": [
+        {"app": ["kitty.app"], "target": "/Applications/kitty.app"},
+        {"binary": ["kitty"], "target": "/opt/homebrew/bin/kitty"}
+      ]
+    },
+    {
+      "token": "visual-studio-code",
+      "artifacts": [
+        {"app": ["Visual Studio Code.app"]},
+        {"zap": [{"trash": ["~/Library/Caches/com.microsoft.VSCode"]}]}
+      ]
+    },
+    {
+      "token": "font-jetbrains-mono-nerd-font",
+      "artifacts": [{"font": ["JetBrainsMonoNerdFont-Regular.ttf"]}]
+    }
+  ]
+}
