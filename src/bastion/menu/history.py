@@ -44,12 +44,12 @@ class HistoryPane(Vertical):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="history-runs", classes="section") as runs_box:
-            runs_box.border_title = "Past runs"
+            runs_box.border_title = "Runs"
             table = RowTable(zebra_stripes=True, id="history-table")
             table.add_columns("Finished", "Took", "Updated", "Held back", "Skipped", "Failed")
             yield table
         with VerticalScroll(id="history-details", classes="section") as details_box:
-            details_box.border_title = "What it did"
+            details_box.border_title = "Details"
             yield Static(muted("No runs yet."), id="run-details")
 
     def on_show(self) -> None:

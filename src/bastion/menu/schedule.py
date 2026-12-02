@@ -8,7 +8,7 @@ from datetime import time
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.containers import Vertical
-from textual.widgets import Input, Label, Select, Static
+from textual.widgets import Input, Select, Static
 
 from bastion.menu.home import format_time
 from bastion.menu.theme import GREEN, YELLOW
@@ -54,15 +54,15 @@ class SchedulePane(Vertical):
         # Keep a value set by hand in config.toml, even if it is not one of the choices.
         if schedule.every_days not in dict(HOW_OFTEN).values():
             choices = [*HOW_OFTEN, (f"Every {schedule.every_days} days", schedule.every_days)]
-        with Vertical(classes="section") as when:
-            when.border_title = "When to update"
-            yield Label("How often")
+        with Vertical(classes="section") as interval:
+            interval.border_title = "Interval"
             yield Select(choices, value=schedule.every_days, allow_blank=False, id="every")
-            yield Label("Time")
+        with Vertical(classes="section") as clock:
+            clock.border_title = "Time"
             yield Input(format_clock_time(schedule.at), id="at")
             yield Static(id="time-help", classes="hint")
-        with Vertical(classes="section") as next_run:
-            next_run.border_title = "Next run"
+        with Vertical(classes="section") as upcoming:
+            upcoming.border_title = "Upcoming"
             yield Static(id="schedule-next")
 
     def on_mount(self) -> None:

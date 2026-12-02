@@ -12,6 +12,7 @@ from textual.theme import Theme
 BACKGROUND = "#1e2024"
 SURFACE = "#25282d"
 PANEL = "#2d3138"
+PANEL_LIGHT = "#454b55"
 FOREGROUND = "#d7dae0"
 MUTED = "#7f848e"
 

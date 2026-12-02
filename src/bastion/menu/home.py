@@ -17,6 +17,7 @@ from textual.widgets import Button, Static, Switch
 
 from bastion.lock import is_running
 from bastion.menu.theme import GREEN, MUTED, OUTCOME_COLORS, RED, YELLOW
+from bastion.menu.widgets import Toggle
 from bastion.schedule import next_due
 from bastion.store.config import Schedule
 from bastion.store.state import RunRecord, load_state
@@ -73,14 +74,14 @@ class HomePane(Horizontal):
             with Vertical(classes="section") as status:
                 status.border_title = "Status"
                 with Horizontal(classes="switch-row"):
-                    yield Switch(value=self.app.config.enabled, id="enabled")
+                    yield Toggle(value=self.app.config.enabled, id="enabled")
                     yield Static(id="enabled-label")
                 yield Static(id="schedule-summary", classes="hint")
             with Vertical(classes="section") as last_run:
-                last_run.border_title = "Last run"
+                last_run.border_title = "Previous"
                 yield Static(id="last-run")
             with Vertical(classes="section") as next_run:
-                next_run.border_title = "Next run"
+                next_run.border_title = "Upcoming"
                 yield Static(id="next-run")
             yield Button("Update now", id="update-now", variant="primary")
         # Left empty on purpose: space for ASCII art later.

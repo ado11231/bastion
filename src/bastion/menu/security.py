@@ -31,7 +31,7 @@ class SecurityPane(Vertical):
                 )
 
         with Vertical(classes="section") as held_box:
-            held_box.border_title = "Held back updates"
+            held_box.border_title = "Held"
             held_box.border_subtitle = "enter: install anyway"
             held = RowTable(id="held-back-table")
             held.add_columns("Package", "Version", "Why")

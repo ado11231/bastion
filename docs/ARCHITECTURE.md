@@ -166,6 +166,7 @@ class Source:
 | `security.py` | Strictness, held back updates & overrides. |
 | `settings.py` | New package handling & cleanup. |
 | `history.py` | Past runs. |
+| `widgets.py` | Shared widgets: a table that leaves left and right free, and the on and off slider. |
 
 | Key | Does |
 | --- | --- |
