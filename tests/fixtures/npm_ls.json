@@ -1,0 +1,8 @@
+{
+  "name": "lib",
+  "dependencies": {
+    "npm": {"version": "11.6.2", "overridden": false},
+    "typescript": {"version": "5.6.3", "overridden": false},
+    "@anthropic-ai/claude-code": {"version": "2.1.0", "overridden": false}
+  }
+}
