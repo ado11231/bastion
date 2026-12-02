@@ -73,6 +73,10 @@ class PackagesPane(Vertical):
         self.load_rows()
         self.refresh_list()
 
+    def on_show(self) -> None:
+        # Settings and Security can change what is new or held back, so show it again.
+        self.fill_table()
+
     # Reading and showing the list
 
     def load_rows(self) -> None:

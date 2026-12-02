@@ -1,13 +1,31 @@
 import asyncio
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 
 import pytest
-from textual.widgets import Button, DataTable, Input, Select, Static, Switch, TabbedContent
+from textual.widgets import (
+    Button,
+    DataTable,
+    Input,
+    RadioButton,
+    Select,
+    Static,
+    Switch,
+    TabbedContent,
+)
 
 from bastion.menu import home, packages
 from bastion.menu.app import BastionApp
 from bastion.menu.package import PackageScreen
-from bastion.store.config import Override, load_config
+from bastion.menu.schedule import parse_clock_time
+from bastion.store.config import (
+    Config,
+    NewPackages,
+    Override,
+    PackageSettings,
+    Strictness,
+    load_config,
+    save_config,
+)
 from bastion.store.packages import PackageRow, save_packages
 from bastion.store.paths import Paths
 from bastion.store.state import RunRecord, State, save_state
@@ -190,5 +208,95 @@ def test_package_screen_saves_version_lock(paths):
         await pilot.press("escape")
         await pilot.pause()
         assert load_config(paths.config).packages["brew:bat"].version_lock
+
+    run_app(paths, test)
+
+
+# schedule, security and settings
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("9:00", time(9, 0)),
+        ("21:30", time(21, 30)),
+        ("9:30 pm", time(21, 30)),
+        ("12:15am", time(0, 15)),
+        ("12:00 PM", time(12, 0)),
+    ],
+)
+def test_parse_clock_time(text, expected):
+    assert parse_clock_time(text) == expected
+
+
+@pytest.mark.parametrize("text", ["", "9", "25:00", "9:75", "13:00 pm", "nine"])
+def test_parse_clock_time_rejects(text):
+    with pytest.raises(ValueError):
+        parse_clock_time(text)
+
+
+async def open_tab(app, pilot, tab):
+    app.query_one(TabbedContent).active = tab
+    await pilot.pause()
+
+
+def test_schedule_is_saved(paths):
+    async def test(app, pilot):
+        await open_tab(app, pilot, "schedule")
+        app.query_one("#every", Select).value = 3
+        app.query_one("#at", Input).value = "not yet"
+        await pilot.pause()
+        assert load_config(paths.config).schedule.every_days == 3
+        assert load_config(paths.config).schedule.at == time(9, 0)
+
+        app.query_one("#at", Input).value = "7:30 pm"
+        await pilot.pause()
+        assert load_config(paths.config).schedule.at == time(19, 30)
+
+    run_app(paths, test)
+
+
+def test_strictness_new_packages_and_cleanup_are_saved(paths):
+    async def test(app, pilot):
+        # Set the values directly. Right after a tab switch a widget's place on screen
+        # is not worked out yet, so a click can land on the wrong spot.
+        await open_tab(app, pilot, "security")
+        app.query_one("#critical", RadioButton).value = True
+        await open_tab(app, pilot, "settings")
+        app.query_one("#ask", RadioButton).value = True
+        app.query_one("#cleanup", Switch).value = False
+        await pilot.pause()
+        config = load_config(paths.config)
+        assert config.strictness is Strictness.CRITICAL
+        assert config.new_packages is NewPackages.ASK
+        assert config.cleanup is False
+
+    run_app(paths, test)
+
+
+def test_security_lists_held_back_and_removes_overrides(paths):
+    save_rows(paths)
+    save_config(
+        paths.config,
+        Config(packages={"npm:left-pad": PackageSettings(override=Override("2.0.0"))}),
+    )
+
+    async def test(app, pilot):
+        await open_tab(app, pilot, "security")
+        held = app.query_one("#held-back-table", DataTable)
+        assert [row.value for row in held.rows] == ["npm:left-pad"]
+
+        held.focus()
+        await pilot.press("enter")
+        await pilot.pause()
+        assert isinstance(app.screen, PackageScreen)
+        await pilot.press("escape")
+        await pilot.pause()
+
+        app.query_one("#overrides-table", DataTable).focus()
+        await pilot.press("d")
+        await pilot.pause()
+        assert load_config(paths.config).packages["npm:left-pad"].override is None
+        assert app.query_one("#overrides-table", DataTable).row_count == 0
 
     run_app(paths, test)

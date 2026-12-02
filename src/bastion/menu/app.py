@@ -10,6 +10,9 @@ from textual.widgets import Footer, Header, TabbedContent, TabPane
 
 from bastion.menu.home import HomePane
 from bastion.menu.packages import PackagesPane
+from bastion.menu.schedule import SchedulePane
+from bastion.menu.security import SecurityPane
+from bastion.menu.settings import SettingsPane
 from bastion.store.config import Config, load_config, save_config
 from bastion.store.paths import Paths
 
@@ -36,6 +39,12 @@ class BastionApp(App):
                 yield HomePane()
             with TabPane("Packages", id="packages"):
                 yield PackagesPane()
+            with TabPane("Schedule", id="schedule"):
+                yield SchedulePane()
+            with TabPane("Security", id="security"):
+                yield SecurityPane()
+            with TabPane("Settings", id="settings"):
+                yield SettingsPane()
         yield Footer()
 
     def save_config(self) -> None:
