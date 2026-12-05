@@ -1,8 +1,8 @@
-"""Schedule screen: how often Bastion updates and at what time.
+"""Schedule section on the Home screen: how often Bastion updates and at what time.
 
 The time is typed as hours and minutes, with am or pm picked from a dropdown beside it.
 A time typed with its own am or pm, or as a 24 hour time, still works and moves the
-dropdown to match.
+dropdown to match. Home shows the next run that follows from it.
 """
 
 from __future__ import annotations
@@ -15,10 +15,7 @@ from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import Input, Select, Static
 
-from bastion.menu.home import format_time
 from bastion.menu.theme import GREEN, YELLOW
-from bastion.schedule import next_due
-from bastion.store.state import load_state
 
 HOW_OFTEN = [
     ("Every day", 1),
@@ -68,27 +65,16 @@ class SchedulePane(Vertical):
         # Keep a value set by hand in config.toml, even if it is not one of the choices.
         if schedule.every_days not in dict(HOW_OFTEN).values():
             choices = [*HOW_OFTEN, (f"Every {schedule.every_days} days", schedule.every_days)]
-        with Vertical(classes="section") as interval:
-            interval.border_title = "Interval"
+        with Vertical(classes="section") as schedule_box:
+            schedule_box.border_title = "Schedule"
             yield Select(choices, value=schedule.every_days, allow_blank=False, id="every")
-        with Vertical(classes="section") as clock:
-            clock.border_title = "Time"
             with Horizontal(id="time-row"):
                 yield Input(schedule.at.strftime("%-I:%M"), id="at")
                 yield Select(HALVES, value=half_of_day(schedule.at), allow_blank=False, id="half")
             yield Static(id="time-help", classes="hint")
-        with Vertical(classes="section") as upcoming:
-            upcoming.border_title = "Upcoming"
-            yield Static(id="schedule-next")
 
     def on_mount(self) -> None:
         self.show_time_help(self.app.config.schedule.at)
-        self.show_next_run()
-
-    def show_next_run(self) -> None:
-        due = next_due(load_state(self.app.paths.state).last_finished, self.app.config.schedule)
-        text = format_time(due) if due else "At the next hourly check"
-        self.query_one("#schedule-next", Static).update(text)
 
     def show_time_help(self, at: time | None) -> None:
         """Confirm the time typed, or say how to type one."""
@@ -106,7 +92,6 @@ class SchedulePane(Vertical):
             return
         self.app.config.schedule.every_days = int(event.value)
         self.app.save_config()
-        self.show_next_run()
 
     def on_input_changed(self, event: Input.Changed) -> None:
         self.read_time()
@@ -126,4 +111,3 @@ class SchedulePane(Vertical):
         if at != self.app.config.schedule.at:
             self.app.config.schedule.at = at
             self.app.save_config()
-            self.show_next_run()

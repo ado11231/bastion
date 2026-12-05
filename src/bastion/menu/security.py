@@ -1,15 +1,17 @@
-"""Security screen: strictness, held back updates and overrides."""
+"""Security sections on the Home screen: held back updates and overrides.
+
+How strict the check is lives with the other settings, in settings.py.
+"""
 
 from __future__ import annotations
 
 from textual.app import ComposeResult
 from textual.containers import Vertical
-from textual.widgets import DataTable, RadioButton, RadioSet, Static
+from textual.widgets import DataTable, Static
 
 from bastion.menu.package import PackageScreen
 from bastion.menu.theme import YELLOW, colored, reason_text
 from bastion.menu.widgets import RowTable
-from bastion.store.config import Strictness
 from bastion.store.packages import PackageRow, load_packages
 from bastion.store.state import load_state
 
@@ -18,18 +20,6 @@ class SecurityPane(Vertical):
     BINDINGS = [("d", "remove_override", "Remove override")]
 
     def compose(self) -> ComposeResult:
-        strictness = self.app.config.strictness
-        with Vertical(classes="section") as strictness_box:
-            strictness_box.border_title = "Strictness"
-            yield Static("Hold back a tool's update when its new version has:", classes="hint")
-            with RadioSet(id="strictness"):
-                yield RadioButton(
-                    "Critical flaws only", strictness is Strictness.CRITICAL, id="critical"
-                )
-                yield RadioButton(
-                    "Critical or High flaws", strictness is Strictness.HIGH, id="high"
-                )
-
         with Vertical(classes="section") as held_box:
             held_box.border_title = "Held"
             held_box.border_subtitle = "enter: install anyway"
@@ -47,7 +37,7 @@ class SecurityPane(Vertical):
             yield Static("No overrides.", id="overrides-empty", classes="hint")
 
     def on_show(self) -> None:
-        # Other tabs can hold back or override packages, so read again each time.
+        # Packages can hold back or override packages too, so read again each time.
         self.fill_tables()
 
     def fill_tables(self) -> None:
@@ -69,10 +59,6 @@ class SecurityPane(Vertical):
         for table, empty_id in ((held, "#held-back-empty"), (overrides, "#overrides-empty")):
             table.display = table.row_count > 0
             self.query_one(empty_id).display = table.row_count == 0
-
-    def on_radio_set_changed(self, event: RadioSet.Changed) -> None:
-        self.app.config.strictness = Strictness(event.pressed.id)
-        self.app.save_config()
 
     def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
         """Open a held back update's settings, where it can be overridden."""

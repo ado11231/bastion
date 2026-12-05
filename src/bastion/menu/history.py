@@ -11,7 +11,7 @@ from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import DataTable, Static
 
-from bastion.menu.theme import OUTCOME_COLORS, count_text, muted
+from bastion.menu.theme import MUTED, OUTCOME_COLORS, count_text, muted
 from bastion.menu.widgets import RowTable
 from bastion.store.state import RunRecord, load_state
 
@@ -33,25 +33,36 @@ def run_outcomes(run: RunRecord) -> dict[str, list[str]]:
 
 
 def describe_details(run: RunRecord) -> Text:
-    """When a run finished and how long it took, then every package it touched.
+    """When a run happened and how long it took, then every package it touched.
 
-    Packages are grouped under a colored heading for each outcome, one per line, with
-    the name first and its source after it in gray.
+    Packages are grouped under a colored heading for each outcome. Within a group they
+    are sorted by source, then name, with every source lined up in one gray column.
     """
+    started = run.started.astimezone()
     finished = run.finished.astimezone()
     text = Text()
     text.append(finished.strftime("%A, %B %-d"), style="bold")
-    text.append(f"\n{finished.strftime('%-I:%M %p')}, took {format_duration(run)}", style="dim")
+    # A run that starts and ends in the same minute shows that one time.
+    start_time, finish_time = started.strftime("%-I:%M %p"), finished.strftime("%-I:%M %p")
+    when = finish_time if start_time == finish_time else f"{start_time} to {finish_time}"
+    text.append(f"\n{when}, took {format_duration(run)}", style=MUTED)
     touched = {outcome: keys for outcome, keys in run_outcomes(run).items() if keys}
     if not touched:
-        text.append("\n\nNothing needed updating.", style="dim")
-    for outcome, keys in touched.items():
+        text.append("\n\nNothing needed updating.", style=MUTED)
+        return text
+
+    # Every name is padded to the longest one, so the sources form a column.
+    packages = {
+        outcome: sorted(key.partition(":")[::2] for key in keys)
+        for outcome, keys in touched.items()
+    }
+    name_width = max(len(name) for rows in packages.values() for _, name in rows)
+    for outcome, rows in packages.items():
         text.append(f"\n\n{outcome.capitalize()}", style=f"bold {OUTCOME_COLORS[outcome]}")
-        text.append(f"  {len(keys)}", style="dim")
-        for key in keys:
-            source, _, name = key.partition(":")
-            text.append(f"\n  {name}  ")
-            text.append(source, style="dim")
+        text.append(f"  {len(rows)}", style=MUTED)
+        for source, name in rows:
+            text.append(f"\n  {name.ljust(name_width)}   ")
+            text.append(source, style=MUTED)
     return text
 
 

@@ -152,19 +152,20 @@ class Source:
 ## Menu
 
 * Lives in `menu/`. Built with Textual.
-* One file per screen, shown as tabs by `app.py`. Each screen reads & writes `config.toml`.
+* Three tabs, set up by `app.py`: Home, Packages & History. Each reads & writes `config.toml`.
+* Home gathers the schedule, security & settings sections. Each group lives in its own file & Home places them in two columns.
 * A tab reads the saved files again each time it is shown, so a change on one tab shows on the others.
 * `theme.py` holds the colors & `bastion.tcss` holds every screen's layout. Each color means one thing everywhere: green is updated, yellow is held back, red is harmful or failed, blue is new, purple marks titles.
 * While the menu is open, the whole terminal window takes the menu's background color & goes back to normal when it closes.
 
-| File | Screen |
+| File | Shows |
 | --- | --- |
-| `home.py` | On or off beside Update now, last run, next run. The right half is kept empty for ASCII art. |
+| `home.py` | The Home tab. Left: on or off beside Update now, the last & next run, then the security sections. Right: the schedule & settings sections. |
 | `packages.py` | The package list, search, filters & select all. |
-| `package.py` | Settings for one package. A popup opened from Packages or Security. |
-| `schedule.py` | How often & what time. |
-| `security.py` | Strictness, held back updates & overrides. |
-| `settings.py` | New package handling & cleanup. |
+| `package.py` | Settings for one package. A popup opened from Packages or Home's held back list. |
+| `schedule.py` | Home's Schedule section: how often & what time. |
+| `security.py` | Home's held back updates & overrides. |
+| `settings.py` | Home's Strictness, new package handling & cleanup. |
 | `history.py` | Past runs on the left, and every package the chosen run touched on the right. |
 | `widgets.py` | Shared widgets: a table that leaves left and right free, and the on and off slider. |
 
@@ -173,8 +174,8 @@ class Source:
 | `space` | Packages: check or uncheck a package. |
 | `a` | Packages: check or uncheck every package in that source. |
 | `r` | Packages: build the list again. |
-| `enter` | Packages & Security: open a package's settings. |
-| `d` | Security: remove an override. |
+| `enter` | Packages & Home's held back list: open a package's settings. |
+| `d` | Home's overrides list: remove an override. |
 | `q` | Quit. |
 
 * Update now starts the runner on its own, so the menu still works while it updates.

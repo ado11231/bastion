@@ -101,7 +101,7 @@ flowchart TD
 
 ### New Packages
 
-* When you install something new, it is handled one of two ways. You pick which in Settings.
+* When you install something new, it is handled one of two ways. You pick which on Home.
 
 | Setting | What Happens |
 | --- | --- |
@@ -141,18 +141,22 @@ flowchart TD
 
 | Screen | Does |
 | --- | --- |
-| **Home** | On or off, the next run, the last run & what it did. Has the Update now button. |
+| **Home** | Everything about how Bastion runs. See below. |
 | **Packages** | The list of everything Bastion can update. See [Package List](#package-list). |
-| **Schedule** | How often & what time. |
-| **Security** | Strictness, held back updates & overrides. |
-| **Settings** | How new packages are handled & cleanup. |
 | **History** | Past runs & what each one updated, held back, or skipped. |
+
+* Home has two columns.
+
+| Column | Sections |
+| --- | --- |
+| **Left** | On or off & the Update now button, the last & next run, held back updates & overrides. |
+| **Right** | The schedule, strictness, how new packages are handled & cleanup. |
 
 ## Reports
 
 * After each run, a Mac notification sums it up. For example: 6 apps updated, 3 tools updated, Node held back.
 * Every run is written to a log with the full details: what changed, what was held back & why, & what was skipped.
-* After updating, Bastion deletes old downloads & old versions to free disk space. This can be turned off in Settings.
+* After updating, Bastion deletes old downloads & old versions to free disk space. This can be turned off on Home.
 
 ## Protections
 

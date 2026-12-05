@@ -214,7 +214,7 @@ def test_package_screen_saves_version_lock(paths):
     run_app(paths, test)
 
 
-# schedule, security and settings
+# schedule, security and settings, all on Home
 
 
 @pytest.mark.parametrize(
@@ -250,7 +250,6 @@ async def open_tab(app, pilot, tab):
 
 def test_schedule_is_saved(paths):
     async def test(app, pilot):
-        await open_tab(app, pilot, "schedule")
         app.query_one("#every", Select).value = 3
         app.query_one("#at", Input).value = "not yet"
         await pilot.pause()
@@ -275,17 +274,17 @@ def test_schedule_is_saved(paths):
         await pilot.pause()
         assert app.query_one("#half", Select).value == "pm"
         assert load_config(paths.config).schedule.at == time(21, 0)
+        # Home's summary follows the new schedule straight away.
+        assert "every 3 days at 9:00 pm" in text_of(app, "#schedule-summary")
 
     run_app(paths, test)
 
 
 def test_strictness_new_packages_and_cleanup_are_saved(paths):
     async def test(app, pilot):
-        # Set the values directly. Right after a tab switch a widget's place on screen
-        # is not worked out yet, so a click can land on the wrong spot.
-        await open_tab(app, pilot, "security")
+        # Set the values directly. These sections sit low on Home, so a click could
+        # land outside the visible part of the column.
         app.query_one("#critical", RadioButton).value = True
-        await open_tab(app, pilot, "settings")
         app.query_one("#ask", RadioButton).value = True
         app.query_one("#cleanup", Switch).value = False
         await pilot.pause()
@@ -293,6 +292,8 @@ def test_strictness_new_packages_and_cleanup_are_saved(paths):
         assert config.strictness is Strictness.CRITICAL
         assert config.new_packages is NewPackages.ASK
         assert config.cleanup is False
+        # Cleanup's switch leaves Bastion's own on and off switch alone.
+        assert config.enabled is True
 
     run_app(paths, test)
 
@@ -305,7 +306,6 @@ def test_security_lists_held_back_and_removes_overrides(paths):
     )
 
     async def test(app, pilot):
-        await open_tab(app, pilot, "security")
         held = app.query_one("#held-back-table", DataTable)
         assert [row.value for row in held.rows] == ["npm:left-pad"]
 
@@ -352,13 +352,16 @@ def test_history_lists_runs_and_shows_details(paths):
         assert [str(cell) for cell in table.get_row_at(0)[3:]] == ["-", "1", "-", "1"]
         details = text_of(app, "#run-details")
         assert details.startswith("Monday, November 2\n9:00 AM, took <1 min")
-        assert "Held back  1\n  x  npm" in details
-        assert "Failed  1\n  y  brew" in details
+        # Names are padded so the sources line up in one column.
+        assert "Held back  1\n  x   npm" in details
+        assert "Failed  1\n  y   brew" in details
 
         table.focus()
         await pilot.press("down")
         await pilot.pause()
-        assert text_of(app, "#run-details").endswith("Updated  1\n  bat  brew")
+        details = text_of(app, "#run-details")
+        assert details.startswith("Sunday, November 1\n9:00 AM to 9:04 AM, took 4 min")
+        assert details.endswith("Updated  1\n  bat   brew")
 
     run_app(paths, test)
 
@@ -444,13 +447,16 @@ def test_left_and_right_switch_tabs_from_anywhere_that_does_not_use_them(paths):
         # From inside the package list, the side arrows still switch tabs.
         await pilot.press("right")
         await pilot.pause()
-        assert tabs.active == "schedule"
-        await pilot.press("left", "left", "left")
+        assert tabs.active == "history"
+        await pilot.press("right")
         await pilot.pause()
-        assert tabs.active == "history"  # wraps around from Home
+        assert tabs.active == "home"  # wraps around from History
+        await pilot.press("left")
+        await pilot.pause()
+        assert tabs.active == "history"  # and back the other way
 
         # In the search box they move the text cursor instead.
-        await pilot.press("left", "left", "left", "left")
+        await pilot.press("left")
         await pilot.pause()
         assert tabs.active == "packages"
         app.query_one("#search", Input).focus()

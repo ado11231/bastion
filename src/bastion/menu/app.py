@@ -1,4 +1,6 @@
-"""The menu you open with `bastion`. Each tab is one screen from its own file.
+"""The menu you open with `bastion`. It has three tabs: Home, Packages and History.
+
+Home gathers the status, schedule, security and settings sections, each from its own file.
 
 The menu only reads and writes Bastion's saved files. It never runs brew or npm itself.
 """
@@ -15,9 +17,6 @@ from textual.widgets import Footer, TabbedContent, TabPane
 from bastion.menu.history import HistoryPane
 from bastion.menu.home import HomePane
 from bastion.menu.packages import PackagesPane
-from bastion.menu.schedule import SchedulePane
-from bastion.menu.security import SecurityPane
-from bastion.menu.settings import SettingsPane
 from bastion.menu.theme import BACKGROUND, BASTION_THEME
 from bastion.store.config import Config, load_config, save_config
 from bastion.store.paths import Paths
@@ -54,12 +53,6 @@ class BastionApp(App):
                 yield HomePane()
             with TabPane("Packages", id="packages"):
                 yield PackagesPane()
-            with TabPane("Schedule", id="schedule"):
-                yield SchedulePane()
-            with TabPane("Security", id="security"):
-                yield SecurityPane()
-            with TabPane("Settings", id="settings"):
-                yield SettingsPane()
             with TabPane("History", id="history"):
                 yield HistoryPane()
         yield Footer()

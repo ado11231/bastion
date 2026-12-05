@@ -1,7 +1,12 @@
-"""Home screen: on or off, the last run, the next run and the Update now button.
+"""Home screen: everything about how Bastion runs, in one place.
 
-The screen has two columns. The left holds everything above. The right is left empty
-for now, as a place for ASCII art.
+The screen has two columns, each scrolling on its own if the window is short.
+
+The left shows what is happening: on or off beside Update now, the last and next run
+side by side in one box, then held back updates and overrides from security.py.
+
+The right holds what you set: the schedule from schedule.py, then strictness, new
+packages and cleanup from settings.py.
 """
 
 from __future__ import annotations
@@ -12,10 +17,13 @@ from datetime import datetime
 
 from rich.text import Text
 from textual.app import ComposeResult
-from textual.containers import Horizontal, Vertical
-from textual.widgets import Button, Static, Switch
+from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.widgets import Button, Input, Select, Static, Switch
 
 from bastion.lock import is_running
+from bastion.menu.schedule import SchedulePane
+from bastion.menu.security import SecurityPane
+from bastion.menu.settings import SettingsPane
 from bastion.menu.theme import GREEN, MUTED, OUTCOME_COLORS, RED, YELLOW
 from bastion.menu.widgets import Toggle
 from bastion.schedule import next_due
@@ -70,7 +78,7 @@ class HomePane(Horizontal):
         super().__init__(id="home-columns")
 
     def compose(self) -> ComposeResult:
-        with Vertical(id="home-info"):
+        with VerticalScroll(id="home-status"):
             # The two controls sit together: the on and off switch, then Update now.
             with Vertical(classes="section") as status:
                 status.border_title = "Status"
@@ -81,14 +89,19 @@ class HomePane(Horizontal):
                             yield Static(id="enabled-label")
                         yield Static(id="schedule-summary", classes="hint")
                     yield Button("Update now", id="update-now", variant="primary")
-            with Vertical(classes="section") as last_run:
-                last_run.border_title = "Previous"
-                yield Static(id="last-run")
-            with Vertical(classes="section") as next_run:
-                next_run.border_title = "Upcoming"
-                yield Static(id="next-run")
-        # Left empty on purpose: space for ASCII art later.
-        yield Vertical(id="home-art")
+            # The last and next run are short, so they share one box, side by side.
+            with Horizontal(id="runs-row", classes="section") as runs:
+                runs.border_title = "Runs"
+                with Vertical():
+                    yield Static("Previous", classes="hint")
+                    yield Static(id="last-run")
+                with Vertical():
+                    yield Static("Upcoming", classes="hint")
+                    yield Static(id="next-run")
+            yield SecurityPane()
+        with VerticalScroll(id="home-settings"):
+            yield SchedulePane()
+            yield SettingsPane()
 
     def on_mount(self) -> None:
         self.refresh_status()
@@ -124,6 +137,7 @@ class HomePane(Horizontal):
         self.query_one("#update-now", Button).disabled = running
 
     def on_switch_changed(self, event: Switch.Changed) -> None:
+        # Only the on and off switch reaches here: Cleanup's switch stops at settings.py.
         self.app.config.enabled = event.value
         self.app.save_config()
         self.refresh_status()
@@ -133,3 +147,11 @@ class HomePane(Horizontal):
             start_update_now()
             self.notify("Updating in the background. You can keep using the menu.")
             event.button.disabled = True
+
+    # The schedule's dropdowns and time box sit inside Home. Once schedule.py has saved
+    # a change, it reaches here, so the summary and next run update straight away.
+    def on_select_changed(self, event: Select.Changed) -> None:
+        self.refresh_status()
+
+    def on_input_changed(self, event: Input.Changed) -> None:
+        self.refresh_status()
